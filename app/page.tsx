@@ -72,7 +72,7 @@ export default function Home() {
       <header className="home-nav">
         <Link href="/" className="home-brand"><span className="brand-mark">◢</span><span><b>ПРОГНОЗ-ФРУНЗЕ</b><small>ВМЕСТЕ К НОВЫМ ПОБЕДАМ!</small></span></Link>
         <nav>
-          <Link className="active" href="/">⌂ Главная</Link><Link href="/dashboard">⚽ Прогнозы</Link><Link href="/teams">♟ 6 команд</Link><Link href="/chat">💬 Общий чат</Link><Link href="/dashboard">▥ Статистика</Link><Link href="/dashboard">🏆 Результаты</Link>
+          <Link className="active" href="/">⌂ Главная</Link><Link href="/dashboard">⚽ Прогнозы</Link><Link href="/teams">♟ 6 команд</Link><Link href="/chat">💬 Общий чат</Link><Link href="/news">📰 Пресс-центр</Link><Link href="/dashboard">▥ Статистика</Link><Link href="/dashboard">🏆 Результаты</Link>
         </nav>
         <Link href="/login" className="home-login">Войти →</Link>
       </header>
@@ -116,7 +116,7 @@ export default function Home() {
         <Link href="/dashboard" className="home-card"><span>⚽</span><div><b>Прогнозы</b><small>Делай прогнозы<br/>и набирай очки</small></div><i>→</i></Link>
         <Link href="/teams" className="home-card"><span>♟</span><div><b>6 команд</b><small>Жеребьевка<br/>и распределение</small></div><i>→</i></Link>
         <Link href="/champion" className="home-card"><span>🏆</span><div><b>Победитель ЛЧ</b><small>Кто дойдёт<br/>дальше всех</small></div><i>→</i></Link>
-        <Link href="/chat" className="home-card"><span>💬</span><div><b>Общий чат</b><small>Общение участников<br/>и новости</small></div><i>→</i></Link>
+        <Link href="/chat" className="home-card"><span>💬</span><div><b>Общий чат</b><small>Общение участников<br/>и новости</small></div><i>→</i></Link>\n        <Link href="/news" className="home-card"><span>📰</span><div><b>Пресс-центр</b><small>Итоги туров<br/>и новости конкурса</small></div><i>→</i></Link>
       </section>
 
       <section className="home-footer-promo"><div className="quote">“ Сильные люди делают<br/>сильные команды. ”</div><div className="values"><span>⚒<small>КОМАНДА</small></span><span>⌁<small>РАЗВИТИЕ</small></span><span>▥<small>РЕЗУЛЬТАТ</small></span><span>♟<small>БУДУЩЕЕ</small></span></div><div className="sb-sign"><b>СУХА БАЛКА</b><small>БОЛЬШЕ ЧЕМ РАБОТА</small></div></section>
