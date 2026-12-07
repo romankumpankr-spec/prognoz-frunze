@@ -121,6 +121,7 @@ export default function NewsPage() {
             {a.author_name && <p className="badge" style={{ margin: "0 0 8px" }}>Автор: {a.author_name}</p>}
             {a.winner_name && <div style={{ padding: "10px 12px", borderRadius: 12, background: "rgba(210,170,90,.12)", margin: "10px 0", fontWeight: 700 }}>🏆 Герой тура: {a.winner_name}</div>}
             {a.excerpt && <p style={{ lineHeight: 1.65, opacity: .85 }}>{a.excerpt}</p>}
+            {a.title.includes("6-й тур Лиги чемпионов") && <img src="https://github.com/user-attachments/assets/40811909-caf0-48d9-88d6-111a966637d3" alt="6-й тур Лиги чемпионов: битва прогнозистов" style={{ display: "block", width: "100%", height: "auto", borderRadius: 14, margin: "14px 0", objectFit: "contain" }} />}
             {expanded === a.id && <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.8, marginTop: 14 }}>{a.content}</div>}
             <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 14 }}>
               <button className="badge" onClick={() => setExpanded(expanded === a.id ? null : a.id)} style={{ cursor: "pointer", background: "none" }}>{expanded === a.id ? "Свернуть ↑" : "Читать полностью →"}</button>
