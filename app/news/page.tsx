@@ -125,7 +125,6 @@ export default function NewsPage() {
             <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 14 }}>
               <button className="badge" onClick={() => setExpanded(expanded === a.id ? null : a.id)} style={{ cursor: "pointer", background: "none" }}>{expanded === a.id ? "Свернуть ↑" : "Читать полностью →"}</button>
               {canEdit && <><button className="badge" onClick={() => editArticle(a)} style={{ cursor: "pointer", background: "none" }}>✎ Изменить</button>{admin && <><button className="badge" onClick={() => togglePublished(a)} style={{ cursor: "pointer", background: "none" }}>{a.published ? "Скрыть" : "Опубликовать"}</button><button className="badge" onClick={() => remove(a.id)} style={{ cursor: "pointer", background: "none" }}>Удалить</button></>}{!a.published && <span className="badge">{admin ? "Ожидает модерации" : "На модерации"}</span>}</>}
-              {admin && a.published && <><button className="badge" onClick={() => togglePublished(a)} style={{ cursor: "pointer", background: "none" }}>Скрыть</button><button className="badge" onClick={() => remove(a.id)} style={{ cursor: "pointer", background: "none" }}>Удалить</button></>}
             </div>
           </article>;
         })}
