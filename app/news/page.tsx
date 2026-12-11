@@ -24,6 +24,9 @@ export default function NewsPage() {
   const [showForm, setShowForm] = useState(false);
   const [status, setStatus] = useState("");
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [voterId, setVoterId] = useState("");
+  const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
+  const [likedArticles, setLikedArticles] = useState<Set<string>>(new Set());
 
   async function load() {
     const { data: { user } } = await supabase.auth.getUser();
@@ -40,7 +43,43 @@ export default function NewsPage() {
     else setArticles((data ?? []) as Article[]);
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let id = window.localStorage.getItem("prognoz-frunze-news-voter");
+    if (!id) {
+      id = window.crypto.randomUUID();
+      window.localStorage.setItem("prognoz-frunze-news-voter", id);
+    }
+    setVoterId(id);
+  }, []);
+
+  async function loadLikes(id: string) {
+    const { data } = await supabase.from("prognosticator_news_likes").select("article_id, voter_id");
+    const counts: Record<string, number> = {};
+    const liked = new Set<string>();
+    for (const row of data ?? []) {
+      counts[row.article_id] = (counts[row.article_id] ?? 0) + 1;
+      if (row.voter_id === id) liked.add(row.article_id);
+    }
+    setLikeCounts(counts);
+    setLikedArticles(liked);
+  }
+
+  useEffect(() => {
+    if (!voterId) return;
+    load();
+    loadLikes(voterId);
+  }, [voterId]);
+
+  async function likeArticle(articleId: string) {
+    if (!voterId || likedArticles.has(articleId)) return;
+    const { error } = await supabase.from("prognosticator_news_likes").insert({ article_id: articleId, voter_id: voterId });
+    if (!error) {
+      setLikedArticles(previous => new Set(previous).add(articleId));
+      setLikeCounts(previous => ({ ...previous, [articleId]: (previous[articleId] ?? 0) + 1 }));
+    } else {
+      await loadLikes(voterId);
+    }
+  }
 
   function editArticle(a: Article) {
     setEditing(a.id);
@@ -123,6 +162,15 @@ export default function NewsPage() {
             {a.excerpt && <p style={{ lineHeight: 1.65, opacity: .85 }}>{a.excerpt}</p>}
             {a.title.includes("6-й тур Лиги чемпионов") && <img src="https://github.com/user-attachments/assets/40811909-caf0-48d9-88d6-111a966637d3" alt="6-й тур Лиги чемпионов: битва прогнозистов" style={{ display: "block", width: "100%", height: "auto", borderRadius: 14, margin: "14px 0", objectFit: "contain" }} />}
             {expanded === a.id && <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.8, marginTop: 14 }}>{a.content}</div>}
+            {a.published && <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 16 }}>
+              <button
+                className="badge"
+                onClick={() => likeArticle(a.id)}
+                disabled={likedArticles.has(a.id)}
+                aria-label={likedArticles.has(a.id) ? "Вам нравится эта статья" : "Нравится эта статья"}
+                style={{ cursor: likedArticles.has(a.id) ? "default" : "pointer", background: likedArticles.has(a.id) ? "rgba(210,170,90,.18)" : "none", border: "1px solid var(--accent, #b88a42)", padding: "8px 14px", opacity: likedArticles.has(a.id) ? 1 : .9 }}
+              >{likedArticles.has(a.id) ? "♥ Нравится" : "♡ Нравится"} · {likeCounts[a.id] ?? 0}</button>
+            </div>}
             <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 14 }}>
               <button className="badge" onClick={() => setExpanded(expanded === a.id ? null : a.id)} style={{ cursor: "pointer", background: "none" }}>{expanded === a.id ? "Свернуть ↑" : "Читать полностью →"}</button>
               {canEdit && <><button className="badge" onClick={() => editArticle(a)} style={{ cursor: "pointer", background: "none" }}>✎ Изменить</button>{admin && <><button className="badge" onClick={() => togglePublished(a)} style={{ cursor: "pointer", background: "none" }}>{a.published ? "Скрыть" : "Опубликовать"}</button><button className="badge" onClick={() => remove(a.id)} style={{ cursor: "pointer", background: "none" }}>Удалить</button></>}{!a.published && <span className="badge">{admin ? "Ожидает модерации" : "На модерации"}</span>}</>}
