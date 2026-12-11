@@ -103,7 +103,7 @@ export default function ResultsPage() {
   const totals = participants.map(player => {
     const completedScores = rounds.flatMap(round => (summaries[round.id]?.scores ?? []).filter(score => score.userId === player.id));
     return { ...player, total: completedScores.reduce((sum, score) => sum + score.points, 0), counted: completedScores.length };
-  }).sort((a, b) => b.total - a.total || a.display_name.localeCompare(b.display_name, "ru"));
+  }).sort((a, b) => Number(b.counted > 0) - Number(a.counted > 0) || b.total - a.total || a.display_name.localeCompare(b.display_name, "ru"));
 
   let overallPlace = 0;
   let previousTotal: number | null = null;
