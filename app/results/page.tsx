@@ -50,7 +50,9 @@ export default function ResultsPage() {
       return;
     }
 
-    const players = (profilesQ.data ?? []).filter((item: Participant) => item.role === "player") as Participant[];
+    const submittedRows = (predictionsQ.data ?? []) as SubmittedPrediction[];
+    const activeParticipantIds = new Set(submittedRows.map(row => row.user_id));
+    const players = (profilesQ.data ?? []).filter((item: Participant) => activeParticipantIds.has(item.id)) as Participant[];
     const roundList = (roundsQ.data ?? []) as Round[];
     const matchList = (matchesQ.data ?? []) as Match[];
     const submitted = (predictionsQ.data ?? []) as SubmittedPrediction[];
