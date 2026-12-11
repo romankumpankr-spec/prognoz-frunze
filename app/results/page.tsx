@@ -7,7 +7,8 @@ import { createClient } from "../../lib/supabase/client";
 type Participant = { id: string; display_name: string; role: "player" | "admin" };
 type Round = { id: string; name: string; sort_order: number };
 type Match = { id: string; round_id: string; result_confirmed: boolean };
-type BoardRow = { match_id: string; user_id: string; display_name: string; points: number | null; submitted_at: string | null; round_id: string };
+type SubmittedPrediction = { match_id: string; user_id: string; submitted_at: string | null };
+type PredictionPoints = { match_id: string; user_id: string; points: number | null };
 
 type RoundScore = { userId: string; name: string; points: number; place: number };
 type RoundSummary = { complete: boolean; matchCount: number; scores: RoundScore[] };
@@ -34,14 +35,15 @@ export default function ResultsPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.replace("/login"); return; }
 
-    const [profilesQ, roundsQ, matchesQ, boardQ] = await Promise.all([
+    const [profilesQ, roundsQ, matchesQ, predictionsQ, resultsQ] = await Promise.all([
       supabase.from("profiles").select("id,display_name,role").order("display_name"),
       supabase.from("rounds").select("id,name,sort_order").order("sort_order"),
       supabase.from("matches").select("id,round_id,result_confirmed"),
-      supabase.from("submitted_prediction_board").select("match_id,user_id,display_name,points,submitted_at,round_id"),
+      supabase.from("predictions").select("match_id,user_id,submitted_at").not("submitted_at", "is", null),
+      supabase.from("prediction_results").select("match_id,user_id,points"),
     ]);
 
-    const problems = [profilesQ.error, roundsQ.error, matchesQ.error, boardQ.error].filter(Boolean);
+    const problems = [profilesQ.error, roundsQ.error, matchesQ.error, predictionsQ.error, resultsQ.error].filter(Boolean);
     if (problems.length) {
       setError(problems.map(item => item?.message).join(" · "));
       setLoading(false);
@@ -51,7 +53,10 @@ export default function ResultsPage() {
     const players = (profilesQ.data ?? []).filter((item: Participant) => item.role === "player") as Participant[];
     const roundList = (roundsQ.data ?? []) as Round[];
     const matchList = (matchesQ.data ?? []) as Match[];
-    const board = (boardQ.data ?? []) as BoardRow[];
+    const submitted = (predictionsQ.data ?? []) as SubmittedPrediction[];
+    const pointRows = (resultsQ.data ?? []) as PredictionPoints[];
+    const pointsByPrediction = new Map(pointRows.map(row => [row.match_id + ":" + row.user_id, row.points]));
+    const board = submitted.map(row => ({ ...row, points: pointsByPrediction.get(row.match_id + ":" + row.user_id) ?? null }));
     const nextSummaries: Record<string, RoundSummary> = {};
 
     for (const round of roundList) {
@@ -62,7 +67,7 @@ export default function ResultsPage() {
 
       if (complete) {
         for (const player of players) {
-          const playerRows = board.filter(row => row.round_id === round.id && row.user_id === player.id && matchIds.has(row.match_id));
+          const playerRows = board.filter(row => matchIds.has(row.match_id) && row.user_id === player.id);
           const uniqueRows = new Map(playerRows.map(row => [row.match_id, row]));
           if (uniqueRows.size !== roundMatches.length) continue;
           const rows = Array.from(uniqueRows.values());
