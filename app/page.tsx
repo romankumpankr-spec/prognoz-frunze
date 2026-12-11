@@ -72,7 +72,7 @@ export default function Home() {
       <header className="home-nav">
         <Link href="/" className="home-brand"><span className="brand-mark">◢</span><span><b>ПРОГНОЗ-ФРУНЗЕ</b><small>ВМЕСТЕ К НОВЫМ ПОБЕДАМ!</small></span></Link>
         <nav>
-          <Link className="active" href="/">⌂ Главная</Link><Link href="/dashboard">⚽ Прогнозы</Link><Link href="/teams">♟ 6 команд</Link><Link href="/chat">💬 Общий чат</Link><Link href="/news">📰 Пресс-центр</Link><Link href="/dashboard">▥ Статистика</Link><Link href="/dashboard">🏆 Результаты</Link>
+          <Link className="active" href="/">⌂ Главная</Link><Link href="/dashboard">⚽ Прогнозы</Link><Link href="/teams">♟ 6 команд</Link><Link href="/chat">💬 Общий чат</Link><Link href="/news">📰 Пресс-центр</Link><Link href="/dashboard">▥ Статистика</Link><Link href="/results">🏆 Итоги туров</Link>
         </nav>
         <Link href="/login" className="home-login">Войти →</Link>
       </header>
